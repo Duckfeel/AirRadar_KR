@@ -1,0 +1,6 @@
+{
+  "name": "AirRadar KR — 해외 직항 항공권 특가 탐색 및 가격 추적",
+  "description": "인천·김포·청주 출발 해외 직항 항공권의 특가 탐색, 날짜별 최저가 달력, 카드 실결제가 계산 및 목표가 자동 알림 시스템",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
