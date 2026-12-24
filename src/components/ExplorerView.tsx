@@ -1263,17 +1263,17 @@ export function ExplorerView({
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full min-w-[1220px] text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
-                  <th className="py-3 px-4">노선 (출발 → 도착)</th>
-                  <th className="py-3 px-3">가는편 · 오는편 일정</th>
-                  <th className="py-3 px-3">항공사 · 직항</th>
-                  <th className="py-3 px-3">수하물 조건</th>
-                  <th className="py-3 px-3">특가 등급 · 기준 근거</th>
-                  <th className="py-3 px-3 text-right">표시 최저가</th>
-                  <th className="py-3 px-3 text-right">실결제 예상가</th>
-                  <th className="py-3 px-4 text-right">관리</th>
+                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500 whitespace-nowrap">
+                  <th className="py-3 px-4 min-w-[165px]">노선 (출발 → 도착)</th>
+                  <th className="py-3 px-3 min-w-[235px]">가는편 · 오는편 일정</th>
+                  <th className="py-3 px-3 min-w-[155px]">항공사 · 직항</th>
+                  <th className="py-3 px-3 min-w-[145px]">수하물 조건</th>
+                  <th className="py-3 px-3 min-w-[220px]">특가 등급 · 기준 근거</th>
+                  <th className="py-3 px-3 min-w-[120px] text-right">표시 최저가</th>
+                  <th className="py-3 px-3 min-w-[130px] text-right">실결제 예상가</th>
+                  <th className="py-3 px-4 min-w-[92px] text-right">관리</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
@@ -1305,11 +1305,11 @@ export function ExplorerView({
                       onClick={() => onSelectFlight(offer)}
                       className="hover:bg-slate-50 cursor-pointer transition-colors"
                     >
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-slate-900">
+                      <td className="py-3 px-4 min-w-[165px]">
+                        <div className="font-semibold text-slate-900 whitespace-nowrap">
                           {offer.departureAirport} → {offer.cityNameKo} ({offer.arrivalAirportCode})
                         </div>
-                        <div className="text-xs text-slate-500">
+                        <div className="text-xs text-slate-500 whitespace-nowrap">
                           {offer.countryNameKo} · {offer.tripType === 'roundtrip' ? '왕복' : '편도'} ·{' '}
                           <span className="text-slate-600">{offer.seasonLabel}</span>
                         </div>
@@ -1402,22 +1402,26 @@ export function ExplorerView({
                           )}
                         </div>
                       </td>
-                      <td className="py-3 px-3 text-xs">
-                        <div className="font-medium text-slate-900">{offer.airlineNameKo}</div>
-                        <div className="text-slate-500 font-mono">
+                      <td className="py-3 px-3 min-w-[155px] text-xs">
+                        <div className="font-medium text-slate-900 whitespace-nowrap">
+                          {offer.airlineNameKo}
+                        </div>
+                        <div className="text-slate-500 font-mono whitespace-nowrap">
                           {offer.flightNumber}
-                          {offer.returnFlightNumber ? ` / ${offer.returnFlightNumber}` : ''} · 직항 ·{' '}
+                          {offer.returnFlightNumber ? ` / ${offer.returnFlightNumber}` : ''} · 직항
+                        </div>
+                        <div className="text-slate-400 font-mono whitespace-nowrap">
                           {formatDurationKo(offer.durationMinutes)}
                           {offer.returnDurationMinutes &&
                           offer.returnDurationMinutes !== offer.durationMinutes
-                            ? `/${formatDurationKo(offer.returnDurationMinutes)}`
+                            ? ` / ${formatDurationKo(offer.returnDurationMinutes)}`
                             : ''}
                         </div>
                       </td>
-                      <td className="py-3 px-3 text-xs text-slate-700">
+                      <td className="py-3 px-3 min-w-[145px] text-xs text-slate-700 leading-snug">
                         <div>{offer.checkedBaggageSpec}</div>
                         {!offer.checkedBaggageIncluded && (
-                          <div className="text-slate-400 tabular-nums">
+                          <div className="text-slate-400 tabular-nums whitespace-nowrap">
                             추가 +{formatKrw(offer.checkedBaggageFee)}
                           </div>
                         )}
