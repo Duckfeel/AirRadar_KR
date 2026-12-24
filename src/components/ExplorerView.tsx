@@ -1262,21 +1262,19 @@ export function ExplorerView({
             </div>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[1220px] text-left border-collapse">
+          <div className="overflow-x-auto lg:overflow-x-visible">
+            <table className="w-full min-w-[780px] lg:min-w-0 lg:table-fixed text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500 whitespace-nowrap">
-                  <th className="py-3 px-4 min-w-[165px]">노선 (출발 → 도착)</th>
-                  <th className="py-3 px-3 min-w-[235px]">가는편 · 오는편 일정</th>
-                  <th className="py-3 px-3 min-w-[155px]">항공사 · 직항</th>
-                  <th className="py-3 px-3 min-w-[145px]">수하물 조건</th>
-                  <th className="py-3 px-3 min-w-[220px]">특가 등급 · 기준 근거</th>
-                  <th className="py-3 px-3 min-w-[120px] text-right">표시 최저가</th>
-                  <th className="py-3 px-3 min-w-[130px] text-right">실결제 예상가</th>
-                  <th className="py-3 px-4 min-w-[92px] text-right">관리</th>
+                <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-medium text-slate-500">
+                  <th className="py-2.5 pl-3 pr-2 w-[21%]">노선 · 항공사</th>
+                  <th className="py-2.5 px-2 w-[26%]">가는편 · 오는편 일정</th>
+                  <th className="py-2.5 px-2 w-[12.5%]">수하물 조건</th>
+                  <th className="py-2.5 px-2 w-[17.5%]">특가 등급 · 근거</th>
+                  <th className="py-2.5 px-2 w-[14.5%] text-right">최저가 · 실결제</th>
+                  <th className="py-2.5 pl-1 pr-3 w-[8.5%] text-right">관리</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
+              <tbody className="divide-y divide-slate-100 text-xs">
                 {filteredOffers.map((offer) => {
                   const isWatched = watchedKeys.has(
                     `${offer.departureAirport}-${offer.arrivalCityCode}-${offer.tripType}`
@@ -1298,63 +1296,89 @@ export function ExplorerView({
                   const cacheAgeDays = srcMeta.cacheDateText
                     ? Math.max(0, diffDaysKst(srcMeta.cacheDateText, todayKst))
                     : null;
+                  const durationLabel = `${formatDurationKo(offer.durationMinutes)}${
+                    offer.returnDurationMinutes &&
+                    offer.returnDurationMinutes !== offer.durationMinutes
+                      ? ` / ${formatDurationKo(offer.returnDurationMinutes)}`
+                      : ''
+                  }`;
 
                   return (
                     <tr
                       key={offer.id}
                       onClick={() => onSelectFlight(offer)}
-                      className="hover:bg-slate-50 cursor-pointer transition-colors"
+                      className="hover:bg-slate-50 cursor-pointer transition-colors align-top"
                     >
-                      <td className="py-3 px-4 min-w-[165px]">
-                        <div className="font-semibold text-slate-900 whitespace-nowrap">
-                          {offer.departureAirport} → {offer.cityNameKo} ({offer.arrivalAirportCode})
+                      {/* 1. Route + Airline */}
+                      <td className="py-3 pl-3 pr-2 break-words">
+                        <div className="text-[13px] font-semibold text-slate-900 leading-snug">
+                          {offer.departureAirport} → {offer.cityNameKo}{' '}
+                          <span className="font-mono text-[11px] font-medium text-slate-500">
+                            ({offer.arrivalAirportCode})
+                          </span>
                         </div>
-                        <div className="text-xs text-slate-500 whitespace-nowrap">
+                        <div className="mt-0.5 text-[11px] text-slate-700 leading-snug">
+                          <span className="font-medium">{offer.airlineNameKo}</span>
+                          <span className="text-slate-300 mx-1">·</span>
+                          <span className="font-mono text-slate-500">
+                            {offer.flightNumber}
+                            {offer.returnFlightNumber ? `/${offer.returnFlightNumber}` : ''}
+                          </span>
+                          <span className="text-slate-500"> · 직항</span>
+                        </div>
+                        <div className="text-[11px] text-slate-400 font-mono leading-snug">
+                          {durationLabel}
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-slate-400 leading-snug">
                           {offer.countryNameKo} · {offer.tripType === 'roundtrip' ? '왕복' : '편도'} ·{' '}
-                          <span className="text-slate-600">{offer.seasonLabel}</span>
+                          {offer.seasonLabel}
                         </div>
                         {offer.matchedPromoTitle && (
                           <div
-                            className="mt-0.5 text-[11px] font-medium text-amber-700 truncate max-w-[230px]"
+                            className="mt-0.5 text-[11px] font-medium text-amber-700 truncate"
                             title={`행사 기사 연동: ${offer.matchedPromoTitle}`}
                           >
                             행사 연동 · {offer.matchedPromoTitle}
                           </div>
                         )}
                       </td>
-                      <td className="py-3 px-3 font-mono text-xs tabular-nums text-slate-700 whitespace-nowrap">
-                        <div>
+
+                      {/* 2. Outbound & Return Schedule */}
+                      <td className="py-3 px-2 font-mono text-[11px] tabular-nums text-slate-700 leading-snug">
+                        <div className="whitespace-nowrap">
                           <span className="font-sans text-[11px] text-slate-400 mr-1">가는</span>
-                          {offer.departureDate}{' '}
+                          {offer.departureDate.slice(2)}{' '}
                           <span className="font-semibold text-slate-900">
                             {offer.departureTime}→{offer.arrivalTime}
                           </span>
                           {outboundDayShift !== 0 && (
-                            <span className="ml-1 text-[11px] font-medium text-amber-700">
+                            <span className="ml-1 text-[10px] font-medium text-amber-700">
                               ({outboundDayShift > 0 ? `+${outboundDayShift}` : outboundDayShift}일)
                             </span>
                           )}
                         </div>
-                        <div className="text-slate-700 mt-0.5">
+                        <div className="text-slate-700 mt-0.5 whitespace-nowrap">
                           {offer.tripType === 'roundtrip' && retArrDate ? (
                             <>
                               <span className="font-sans text-[11px] text-slate-400 mr-1">귀국</span>
                               {offer.returnDepartureTime ? (
                                 <>
-                                  {returnDayCrossed && offer.returnDepartureDate
-                                    ? `${offer.returnDepartureDate.slice(5)} ${offer.returnDepartureTime}→${retArrDate.slice(5)} ${offer.returnArrivalTime ?? ''}`
-                                    : `${offer.returnDepartureDate ?? retArrDate} `}
-                                  {!returnDayCrossed && (
-                                    <span className="font-semibold text-slate-900">
-                                      {offer.returnDepartureTime}→{offer.returnArrivalTime ?? ''}
-                                    </span>
+                                  {returnDayCrossed && offer.returnDepartureDate ? (
+                                    `${offer.returnDepartureDate.slice(5)} ${offer.returnDepartureTime}→${retArrDate.slice(5)} ${offer.returnArrivalTime ?? ''}`
+                                  ) : (
+                                    <>
+                                      {(offer.returnDepartureDate ?? retArrDate).slice(2)}{' '}
+                                      <span className="font-semibold text-slate-900">
+                                        {offer.returnDepartureTime}→{offer.returnArrivalTime ?? ''}
+                                      </span>
+                                    </>
                                   )}
                                 </>
                               ) : (
                                 <>
-                                  <span>{retArrDate}</span>
-                                  <span className="ml-1 text-[11px] text-amber-700 font-sans">
-                                    (귀국 시간 미확인)
+                                  <span>{retArrDate.slice(2)}</span>
+                                  <span className="ml-1 text-[10px] text-amber-700 font-sans">
+                                    (시간 미확인)
                                   </span>
                                 </>
                               )}
@@ -1368,7 +1392,7 @@ export function ExplorerView({
                             <span className="text-slate-400">편도 직항</span>
                           )}
                         </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-1.5 font-sans text-[11px]">
+                        <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-sans text-[11px]">
                           <span
                             className={`font-medium ${
                               offer.scheduleTier === 'prime' || offer.scheduleTier === 'after_work'
@@ -1393,46 +1417,34 @@ export function ExplorerView({
                             연차 {offer.requiredAnnualLeaveDays}일
                           </span>
                           {offer.holidayNamesInTrip.length > 0 && (
-                            <>
-                              <span className="text-slate-300">·</span>
-                              <span className="font-medium text-rose-700">
-                                {offer.holidayNamesInTrip.join(', ')} 포함
-                              </span>
-                            </>
+                            <span className="font-medium text-rose-700">
+                              · {offer.holidayNamesInTrip.join(', ')}
+                            </span>
                           )}
                         </div>
                       </td>
-                      <td className="py-3 px-3 min-w-[155px] text-xs">
-                        <div className="font-medium text-slate-900 whitespace-nowrap">
-                          {offer.airlineNameKo}
-                        </div>
-                        <div className="text-slate-500 font-mono whitespace-nowrap">
-                          {offer.flightNumber}
-                          {offer.returnFlightNumber ? ` / ${offer.returnFlightNumber}` : ''} · 직항
-                        </div>
-                        <div className="text-slate-400 font-mono whitespace-nowrap">
-                          {formatDurationKo(offer.durationMinutes)}
-                          {offer.returnDurationMinutes &&
-                          offer.returnDurationMinutes !== offer.durationMinutes
-                            ? ` / ${formatDurationKo(offer.returnDurationMinutes)}`
-                            : ''}
-                        </div>
-                      </td>
-                      <td className="py-3 px-3 min-w-[145px] text-xs text-slate-700 leading-snug">
+
+                      {/* 3. Baggage */}
+                      <td
+                        className="py-3 px-2 text-[11px] text-slate-700 leading-snug break-words"
+                        title={offer.checkedBaggageSpec}
+                      >
                         <div>{offer.checkedBaggageSpec}</div>
                         {!offer.checkedBaggageIncluded && (
-                          <div className="text-slate-400 tabular-nums whitespace-nowrap">
-                            추가 +{formatKrw(offer.checkedBaggageFee)}
+                          <div className="mt-0.5 text-slate-400 font-mono tabular-nums">
+                            +{formatKrw(offer.checkedBaggageFee)}
                           </div>
                         )}
                       </td>
-                      <td className="py-3 px-3">
+
+                      {/* 4. Grade & Basis */}
+                      <td className="py-3 px-2 leading-snug">
                         <div className="flex flex-col items-start gap-1">
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex flex-wrap items-center gap-1">
                             <DealGradeTag
                               grade={offer.dealGrade}
                               discountRate={offer.discountRate}
-                              fallbackLabel="노선/기간 표본 부족"
+                              fallbackLabel="표본 부족"
                               title={`기준 평균가 ${formatKrw(offer.effectiveBaselinePrice)} (${offer.baselineSourceLabel}) 대비 ${
                                 offer.discountRate >= 0
                                   ? `-${offer.discountRate}%`
@@ -1441,85 +1453,73 @@ export function ExplorerView({
                             />
                             <ReliabilityLabel reliability={offer.reliability} />
                           </div>
-                          <span className="text-[11px] text-slate-500 whitespace-nowrap">
-                            기준: {offer.baselineSourceLabel}
+                          <span className="text-[11px] text-slate-500 break-words">
+                            {offer.baselineSourceLabel}
                           </span>
                           {offer.availabilityStatus === '예약 가능 확인' ? (
-                            <span className="text-[11px] font-medium text-emerald-700 whitespace-nowrap">
-                              Google Flights 실시간 확인됨
+                            <span className="text-[11px] font-medium text-emerald-700">
+                              실시간 확인됨
                             </span>
                           ) : (
-                            <span className="text-[11px] text-amber-700 whitespace-nowrap">
+                            <span className="text-[11px] text-amber-700">
                               {srcMeta.provider === 'aviasales'
-                                ? `Aviasales 캐시${srcMeta.cacheDateText ? ` (${srcMeta.cacheDateText.slice(5)}${cacheAgeDays !== null && cacheAgeDays > 0 ? ` · ${cacheAgeDays}일 전` : ''})` : ''} · 클릭 검증`
-                                : '클릭해 실시간 좌석 확인'}
+                                ? `캐시${srcMeta.cacheDateText ? `(${srcMeta.cacheDateText.slice(5)}${cacheAgeDays !== null && cacheAgeDays > 0 ? `·${cacheAgeDays}일전` : ''})` : ''} · 클릭 검증`
+                                : '클릭해 좌석 확인'}
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="py-3 px-3 text-right font-mono tabular-nums whitespace-nowrap">
-                        <div className="font-semibold text-slate-900">
-                          {formatKrw(offer.listedPrice)}
-                        </div>
-                        <div className="text-[11px] text-slate-400">
-                          평균 {formatKrw(offer.effectiveBaselinePrice)}
-                        </div>
-                        <div
-                          className={`text-[11px] ${
-                            diffFromSearchMin === 0 ? 'text-emerald-700 font-medium' : 'text-slate-400'
-                          }`}
-                        >
-                          {diffFromSearchMin === 0
-                            ? '검색 최저가'
-                            : `최저가 대비 +${formatKrw(diffFromSearchMin)}`}
-                        </div>
-                      </td>
+
+                      {/* 5. Listed & Real-Pay Price */}
                       <td
-                        className="py-3 px-3 text-right font-mono tabular-nums whitespace-nowrap"
+                        className="py-3 px-2 text-right font-mono tabular-nums leading-snug"
                         title={`실결제 예상가(${formatKrw(offer.realPay.estimatedFinalPrice)}) 기준 등급: ${offer.realPayDealGrade} (${
                           offer.realPayDiscountRate >= 0
                             ? `-${offer.realPayDiscountRate}%`
                             : `+${Math.abs(offer.realPayDiscountRate)}%`
                         })`}
                       >
-                        <div className="font-bold text-blue-700">
-                          {formatKrw(offer.realPay.estimatedFinalPrice)}
+                        <div className="text-[13px] font-bold text-slate-900 whitespace-nowrap">
+                          {formatKrw(offer.listedPrice)}
                         </div>
-                        <div className="text-[11px] text-slate-500">
-                          {offer.realPay.verifiedCardDiscount > 0 ? (
-                            <span className="text-emerald-700 font-medium">
-                              보유 {offer.realPay.appliedCardName?.split(' ')[0]} -
-                              {formatKrw(offer.realPay.verifiedCardDiscount)}
-                            </span>
-                          ) : offer.realPay.associatedCards.length > 0 ? (
-                            <span
-                              className="text-amber-700 font-medium"
-                              title={offer.realPay.associatedCards
-                                .map((c) => `${c.productName}: ${c.benefitSummary}`)
-                                .join('\n')}
-                            >
-                              보유 {offer.realPay.associatedCards[0].issuer.replace('카드', '')} 연관
-                              {offer.realPay.associatedCards.length > 1
-                                ? ` 외 ${offer.realPay.associatedCards.length - 1}`
-                                : ''}
-                              {' · 조건체크 시 할인'}
-                            </span>
-                          ) : (
-                            '연관 보유 카드 없음'
-                          )}
+                        <div className="text-[11px] text-blue-700 font-semibold whitespace-nowrap">
+                          실결제 {formatKrw(offer.realPay.estimatedFinalPrice)}
                         </div>
-                        {offer.realPayDealGrade !== '데이터 부족' && (
-                          <div className="text-[11px] text-slate-500">
-                            실결제 {offer.realPayDealGrade}
-                            {offer.realPayDiscountRate > 0 ? ` (-${offer.realPayDiscountRate}%)` : ''}
+                        <div className="text-[11px] text-slate-400 whitespace-nowrap">
+                          평균 {formatKrw(offer.effectiveBaselinePrice)}
+                        </div>
+                        <div
+                          className={`text-[10px] font-sans ${
+                            diffFromSearchMin === 0 ? 'text-emerald-700 font-medium' : 'text-slate-400'
+                          }`}
+                        >
+                          {diffFromSearchMin === 0
+                            ? '검색 최저가'
+                            : `최저 +${formatKrw(diffFromSearchMin)}`}
+                        </div>
+                        {offer.realPay.verifiedCardDiscount > 0 ? (
+                          <div className="text-[10px] font-sans text-emerald-700 font-medium truncate">
+                            {offer.realPay.appliedCardName?.split(' ')[0]} -
+                            {formatKrw(offer.realPay.verifiedCardDiscount)}
                           </div>
-                        )}
+                        ) : offer.realPay.associatedCards.length > 0 ? (
+                          <div
+                            className="text-[10px] font-sans text-amber-700 font-medium truncate"
+                            title={offer.realPay.associatedCards
+                              .map((c) => `${c.productName}: ${c.benefitSummary}`)
+                              .join('\n')}
+                          >
+                            {offer.realPay.associatedCards[0].issuer.replace('카드', '')} 연관카드
+                          </div>
+                        ) : null}
                       </td>
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
+
+                      {/* 6. Action */}
+                      <td className="py-3 pl-1 pr-3 text-right whitespace-nowrap">
                         <button
                           onClick={(e) => handleWatch(e, offer)}
                           disabled={isWatched || busyId === offer.id}
-                          className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors ${
+                          className={`inline-flex items-center justify-center gap-1 px-2 py-1.5 text-[11px] font-medium rounded-md border transition-colors ${
                             isWatched
                               ? 'bg-slate-100 text-slate-500 border-slate-200'
                               : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'

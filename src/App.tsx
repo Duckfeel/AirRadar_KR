@@ -1479,7 +1479,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-[252px] shrink-0 bg-white border-r border-slate-200 sticky top-0 h-screen">
+      <aside className="hidden lg:flex lg:flex-col lg:w-[216px] shrink-0 bg-white border-r border-slate-200 sticky top-0 h-screen">
         <div className="px-5 py-5 border-b border-slate-200">
           <button
             onClick={() => setActiveTab('dashboard')}
@@ -1764,7 +1764,7 @@ export default function App() {
         )}
 
         {/* Active View Viewport */}
-        <main className="flex-1 p-4 sm:p-6 max-w-[1360px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-5 max-w-[1440px] w-full mx-auto">
           {activeTab === 'dashboard' && (
             <DashboardView
               offers={enrichedOffers}
