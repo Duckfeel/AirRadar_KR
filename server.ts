@@ -46,6 +46,35 @@ import { loadState, resetStateToSeed, saveState } from './server/store';
 // LCCs that sell direct / on Aviasales OTAs without feeding live seats to Google Flights
 const CARRIERS_NOT_ON_GOOGLE_FLIGHTS = new Set(['RF']);
 
+function formatTelegramRouteLine(
+  routeLabel: string,
+  offer: Pick<
+    FlightOffer,
+    | 'tripType'
+    | 'departureDate'
+    | 'arrivalDate'
+    | 'returnDate'
+    | 'returnDepartureDate'
+    | 'returnArrivalDate'
+  >
+): string {
+  const sched = getFlightScheduleDisplay(offer);
+  const outboundShift =
+    offer.arrivalDate && offer.departureDate
+      ? diffDaysKst(offer.departureDate, offer.arrivalDate)
+      : 0;
+  const shiftTag =
+    outboundShift > 0 ? `+${outboundShift}일` : outboundShift < 0 ? `${outboundShift}일` : '';
+  const parts: string[] = [];
+  if (sched.isRoundtrip && sched.tripDays !== null) {
+    parts.push(`${sched.tripDays}일 일정`);
+  }
+  if (shiftTag) {
+    parts.push(shiftTag);
+  }
+  return parts.length > 0 ? `노선: ${routeLabel} (${parts.join(', ')})` : `노선: ${routeLabel}`;
+}
+
 function formatTelegramScheduleLines(
   offer: Pick<
     FlightOffer,
@@ -72,9 +101,8 @@ function formatTelegramScheduleLines(
       const retDepD = sched.returnDepartureDate ?? sched.returnArrivalDate ?? '';
       const retArrD = sched.returnArrivalDate ?? retDepD;
       const arrPrefix = retArrD && retDepD && retArrD !== retDepD ? `${retArrD} ` : '';
-      const daysLabel = sched.tripDays !== null ? ` (${sched.tripDays}일 일정)` : '';
       lines.push(
-        `오는편(귀국): ${retDepD} ${offer.returnDepartureTime} 현지 출발 → ${arrPrefix}${offer.returnArrivalTime} 한국 도착${daysLabel}${retFlightNo}`
+        `오는편(귀국): ${retDepD} ${offer.returnDepartureTime} 현지 출발 → ${arrPrefix}${offer.returnArrivalTime} 한국 도착${retFlightNo}`
       );
     } else {
       lines.push(`오는편(귀국): ${sched.returnSummary ?? '시간 미확인'}${retFlightNo}`);
@@ -251,7 +279,7 @@ async function evaluateSingleCustomRadar(
   if (canSendTelegram) {
     const msg = [
       notif.title,
-      `노선: ${notif.routeLabel}`,
+      formatTelegramRouteLine(notif.routeLabel, best),
       ...formatTelegramScheduleLines(best),
       `시간대: ${best.scheduleLabel} · 연차 ${best.requiredAnnualLeaveDays}일`,
       `항공사: ${notif.airlineName} (직항 · ${best.availabilityStatus})`,
@@ -600,7 +628,7 @@ async function executeScan(
             : `평소 가격: ${notif.baselinePrice.toLocaleString('ko-KR')}원 (기준가 대비 +${Math.abs(notif.discountRate).toFixed(1)}% · 목표가 ${wl.targetPriceKrw.toLocaleString('ko-KR')}원 이하 도달)`;
           const msg = [
             notif.title,
-            `노선: ${notif.routeLabel}`,
+            formatTelegramRouteLine(notif.routeLabel, best),
             ...formatTelegramScheduleLines(best),
             `항공사: ${notif.airlineName} (직항 · ${best.availabilityStatus})`,
             `현재 가격: ${notif.currentPrice.toLocaleString('ko-KR')}원`,
@@ -805,7 +833,7 @@ async function executeScan(
       if (canSendTelegram) {
         const msg = [
           notif.title,
-          `노선: ${notif.routeLabel}`,
+          formatTelegramRouteLine(notif.routeLabel, best),
           ...formatTelegramScheduleLines(best),
           `항공사: ${notif.airlineName} (직항 · ${best.availabilityStatus})`,
           `현재 가격: ${notif.currentPrice.toLocaleString('ko-KR')}원`,
@@ -1042,7 +1070,7 @@ async function executePromoScan(options?: { verifyLiveSeats?: boolean }) {
       const msg = [
         notif.title,
         `행사 기사: ${news.title} (${news.sourceName})`,
-        `노선: ${notif.routeLabel}`,
+        formatTelegramRouteLine(notif.routeLabel, offer),
         ...formatTelegramScheduleLines(offer),
         `항공사: ${notif.airlineName} (직항)`,
         `현재 가격: ${notif.currentPrice.toLocaleString('ko-KR')}원 (${news.matchedDealGrade})`,
@@ -2115,7 +2143,7 @@ async function startServer() {
     const previewLines = [
       '[해외 항공권 특가 발견 · 텔레그램 연동 테스트]',
       '',
-      `노선: ${routeLabel}`,
+      formatTelegramRouteLine(routeLabel, best),
       ...formatTelegramScheduleLines(best),
       `항공사: ${airlineName}`,
       `항공편: 직항`,
